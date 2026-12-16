@@ -4,6 +4,8 @@ Um rádio de ondas curtas com visual retrô, desenvolvido em HTML, CSS e JavaScr
 
 A interface simula um transceptor HF antigo, com mostradores analógicos, tubos Nixie, botões de sintonia, seleção de modo, memórias e painel de espectrograma e chat.
 
+O projeto pode ser executado diretamente no computador, sem necessidade de VPS ou servidor remoto. Basta ter o Node.js instalado e iniciar o servidor local.
+
 ## Tecnologias utilizadas
 
 - **Node.js** — servidor HTTP local e proxy para o WebSDR.
@@ -11,20 +13,18 @@ A interface simula um transceptor HF antigo, com mostradores analógicos, tubos 
 - **CSS3** — aparência do rádio, responsividade e animações.
 - **JavaScript** — controles, sintonia, sincronização e efeitos sonoros.
 - **WebSDR** — fonte do áudio, espectro e chat.
-- **SSH** — criação de túnel seguro para acesso remoto ao rádio.
-- **Batch (.bat)** — automação da conexão SSH e abertura do rádio no Windows.
-- **Shell Script (.sh)** — automação da conexão SSH e abertura do rádio no Linux.
+- **SSH** — opção de acesso remoto por túnel seguro.
+- **Batch (.bat)** — automação da conexão SSH no Windows.
+- **Shell Script (.sh)** — automação da conexão SSH no Linux.
 
 O servidor utiliza apenas módulos nativos do Node.js (`http`, `net`, `fs` e `path`). Não é necessário instalar pacotes com `npm`.
 
 ## Requisitos
 
-- Node.js instalado no servidor.
-- Cliente SSH instalado no computador.
-- Google Chrome ou Chromium.
+- Node.js instalado.
+- Navegador Google Chrome ou Chromium.
 - Conexão com a internet.
-- Chave privada SSH (`vps_ed25519.pem`).
-- Os arquivos `radio.js` e `radio.html` na mesma pasta do servidor.
+- Os arquivos `radio.js` e `radio.html` na mesma pasta.
 
 Para verificar se o Node.js está instalado:
 
@@ -38,45 +38,43 @@ https://nodejs.org/
 
 ## Estrutura do projeto
 
-### Servidor
-
 ```text
 Receptor Multibanda/
 ├── radio.js
-└── radio.html
-```
-
-### Computador cliente
-
-```text
-Receptor Multibanda/
+├── radio.html
 ├── abrir_radio.bat
 ├── abrir_radio.sh
-└── vps_ed25519.pem
+└── vps_ed25519.pem (opcional)
 ```
 
 **Importante:** o arquivo HTML precisa se chamar exatamente `radio.html`, pois esse é o nome utilizado pelo servidor Node.js.
 
-A chave privada SSH deve permanecer protegida e não deve ser publicada no Git.
+Os arquivos `.bat` e `.sh` são opcionais e servem para automatizar o acesso remoto por SSH.
 
-## Como executar o servidor
+## Como executar localmente
 
-1. Acesse a pasta do projeto no servidor.
-2. Execute:
+Não é necessário utilizar um servidor remoto ou configurar um túnel SSH.
+
+1. Abra o terminal na pasta do projeto.
+2. Execute o servidor:
 
 ```bash
 node radio.js
 ```
 
-3. O servidor ficará disponível na porta `8090`.
+3. Abra o navegador e acesse:
+
+http://localhost:8090/radio
+
+Pronto! O Receptor Multibanda estará funcionando localmente.
 
 Para encerrar o servidor, pressione `Ctrl + C` no terminal.
 
-## Acesso por túnel SSH
+## Acesso remoto por túnel SSH (opcional)
 
-Caso o projeto esteja sendo executado em um servidor remoto, é possível utilizar um túnel SSH para acessar o rádio pelo computador local.
+Além da execução local, o projeto também permite acessar uma instalação executada em outro computador ou servidor por meio de um túnel SSH.
 
-O projeto disponibiliza dois scripts para automatizar esse processo:
+Para facilitar esse processo, estão disponíveis dois scripts:
 
 - `abrir_radio.bat`: utilizado no Windows.
 - `abrir_radio.sh`: utilizado no Linux.
@@ -99,13 +97,11 @@ No arquivo `abrir_radio.sh`:
 HOST="SEU_USUARIO@SEU_SERVIDOR"
 ```
 
-Substitua os valores pelos dados de acesso ao seu servidor.
-
 A chave privada `vps_ed25519.pem` deve estar na mesma pasta do script.
 
 ### Windows
 
-Execute o arquivo:
+Execute:
 
 ```text
 abrir_radio.bat
@@ -123,31 +119,21 @@ O script realiza automaticamente:
 
 ### Linux
 
-Primeiro, dê permissão de execução ao script:
+Dê permissão de execução:
 
 ```bash
 chmod +x abrir_radio.sh
 ```
 
-Depois, execute:
+Execute:
 
 ```bash
 ./abrir_radio.sh
 ```
 
-O script realiza automaticamente:
+O script realiza o mesmo processo de automação no Linux.
 
-1. Verificação da chave SSH.
-2. Identificação do navegador instalado.
-3. Inicialização do túnel SSH.
-4. Verificação da disponibilidade da conexão.
-5. Abertura do rádio em tela cheia.
-6. Acompanhamento do fechamento do navegador.
-7. Encerramento do túnel SSH.
-
-### Configuração das portas
-
-Os scripts utilizam o seguinte encaminhamento:
+### Funcionamento do túnel
 
 ```text
 Computador local                 Servidor remoto
@@ -155,13 +141,13 @@ Computador local                 Servidor remoto
 ```
 
 - `8080`: porta utilizada no computador local.
-- `8090`: porta em que o servidor Node.js está escutando no servidor remoto.
+- `8090`: porta do servidor Node.js remoto.
 
-Com o túnel ativo, o acesso é realizado por:
+Com o túnel ativo, acesse:
 
 http://localhost:8080/radio
 
-**Importante:** mantenha o servidor Node.js em execução no servidor remoto enquanto estiver utilizando o rádio.
+**Observação:** o acesso remoto é opcional. Para utilizar o rádio diretamente no computador, basta executar `node radio.js` e acessar `http://localhost:8090/radio`.
 
 ## Funcionalidades
 
@@ -238,13 +224,13 @@ O servidor encaminha as requisições HTTP e também repassa conexões WebSocket
 
 ## Observações
 
+- O projeto pode ser executado localmente, sem VPS ou servidor remoto.
 - É necessária uma conexão com a internet para acessar o WebSDR.
 - O áudio, o espectrograma e o chat dependem da disponibilidade do serviço WebSDR remoto.
 - O servidor local não armazena transmissões de rádio; ele encaminha as conexões para o serviço remoto.
 - A frequência e o modo são salvos no `localStorage` do navegador.
 - O servidor escuta em `127.0.0.1`, não ficando diretamente exposto em todas as interfaces de rede.
-- Os scripts de automação precisam de acesso ao cliente SSH e à chave privada configurada.
-- A porta local `8080` precisa estar disponível no computador cliente.
+- Os scripts SSH são opcionais e necessários apenas para automatizar o acesso a uma instalação remota.
 
 ## Licença
 
