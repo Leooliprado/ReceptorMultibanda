@@ -1,5 +1,9 @@
 # Receptor Multibanda 📻
 
+
+![Receptor Multibanda](https://raw.githubusercontent.com/Leooliprado/ReceptorMultibanda/refs/heads/main/radio-img.png)
+
+
 Um rádio de ondas curtas com visual retrô, desenvolvido em HTML, CSS e JavaScript, integrado ao WebSDR da Universidade de Twente por meio de um servidor proxy em Node.js.
 
 A interface simula um transceptor HF antigo, com mostradores analógicos, tubos Nixie, botões de sintonia, seleção de modo, memórias e painel de espectrograma e chat.
