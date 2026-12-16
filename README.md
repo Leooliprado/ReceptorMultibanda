@@ -246,4 +246,4 @@ O WebSDR não faz parte do código original deste projeto e não está coberto p
 
 O Receptor Multibanda é um projeto independente, não oficial e sem vínculo institucional ou endosso da Universidade de Twente.
 
-**Créditos:** [WebSDR – University of Twente](https://websdr.ewi.utwente.nl:8901/).
+**Créditos:** [WebSDR – University of Twente](http://websdr.ewi.utwente.nl:8901/).
