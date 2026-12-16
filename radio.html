@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Rádio Antigo</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400&family=Nixie+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;height:100vh;overflow:hidden;background:#111;color:#e8e2cc;font-family:Oswald,'Arial Narrow',sans-serif}
+/* caixa de metal preta: ocupa exatamente 100% da tela, sem rolagem da página */
+.radio{position:relative;width:100%;height:100vh;margin:0;padding:12px;display:flex;flex-direction:column;overflow:hidden;
+ background:repeating-linear-gradient(0deg,#0000 0 2px,#ffffff07 2px 3px),linear-gradient(#2b2b2b,#141414 40%,#0d0d0d);
+ box-shadow:inset 0 0 0 3px #050505,inset 0 2px 0 #4a4a4a,inset 0 0 70px #000}
+.radio::before{content:"";flex:none;height:clamp(12px,1.6vh,18px);margin-bottom:6px;border:3px solid #050505;border-radius:4px;
+ background:radial-gradient(circle,#000 0 1.6px,#0000 2px) 0 0/9px 9px,linear-gradient(#262626,#171717);box-shadow:inset 0 0 18px #000,0 1px 0 #444}
+.plaqueta{flex:none;display:flex;align-items:center;gap:12px;padding:5px 16px;background:linear-gradient(#d6d1ba,#c4bea3);color:#1c1c1c;
+ letter-spacing:.14em;font-size:.8rem;border:3px solid #050505;border-bottom:0}
+.aux{margin-left:auto;font-size:.7rem;letter-spacing:.04em;text-transform:none}.aux a{color:#5a3200}
+.led{width:12px;height:12px;border-radius:50%;background:#4a1010;box-shadow:inset 0 1px 2px #000;transition:.3s}
+.ligado .led{background:#ff3b30;box-shadow:0 0 8px 2px #ff3b30aa}
+.prata{flex:none;display:grid;grid-template-columns:1fr minmax(380px,auto) 1fr;gap:14px;align-items:end;padding:10px 14px 0;text-align:center;color:#1c1c1c;
+ background:radial-gradient(circle at 12% 85%,#7b6a4a44,#0000 35%),radial-gradient(circle at 88% 20%,#6b5a3a33,#0000 30%),linear-gradient(#d6d1ba,#c4bea3);
+ border:3px solid #050505;border-top:0;border-bottom:0}
+.prata svg{display:block;width:100%;height:clamp(110px,24vh,300px)}
+/* ===== visor com tubos Nixie ===== */
+.visor{--h:clamp(60px,9vh,92px);align-self:center;padding:10px 14px 16px;border-radius:6px;color:#c9a77a;font-size:.8rem;letter-spacing:.08em;
+ background:linear-gradient(#1b1511,#0b0806);border:4px solid #151515;box-shadow:inset 0 0 20px #000,0 0 0 2px #8a8470}
+#freq{display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--h)*.07);margin:10px 0 16px}
+.tubo{position:relative;width:calc(var(--h)*.58);height:var(--h);display:grid;place-items:center;
+ border-radius:42% 42% 6px 6px / 20% 20% 6px 6px;
+ background:linear-gradient(90deg,#240a02,#8e300a 14%,#c24f14 28%,#9a3a0c 52%,#6c2306 80%,#220902);
+ box-shadow:inset 0 0 10px #000b,inset 0 -10px 14px #0007,0 2px 4px #000a;transition:box-shadow .4s}
+.tubo::before{content:"";position:absolute;inset:15% 13% 9%;border-radius:4px;
+ background:radial-gradient(circle,#0008 0 1px,#0000 1.6px) 0 0/5px 5px,linear-gradient(#2a0d03cc,#140601cc)}
+.tubo::after{content:"";position:absolute;left:11%;top:7%;width:11%;height:62%;border-radius:50%;background:linear-gradient(#ffffff55,#ffffff06);pointer-events:none}
+.tubo u{position:absolute;left:14%;right:14%;bottom:calc(var(--h)*-.1);height:calc(var(--h)*.1);
+ background:repeating-linear-gradient(90deg,#d4d4d4 0 2px,#0000 2px 5px)}
+.tubo i{position:relative;z-index:1;font:400 calc(var(--h)*.62)/1 'Nixie One',Oswald,sans-serif;font-style:normal;color:#7a3a1c;opacity:.55;transition:.4s}
+.ligado .tubo{box-shadow:inset 0 0 10px #000b,inset 0 -10px 14px #0005,0 0 22px #ff6a0066}
+.ligado .tubo i{color:#ffb445;opacity:1;-webkit-text-stroke:.4px #ffb445;text-shadow:0 0 3px #ffd88a,0 0 9px #ff8a1a,0 0 20px #ff5a00}
+.ponto{width:calc(var(--h)*.1);height:calc(var(--h)*.1);border-radius:50%;background:#5a2a12;margin:0 1px calc(var(--h)*.1);transition:.4s}
+.ligado .ponto{background:#ffb445;box-shadow:0 0 8px 2px #ff7a1a}
+/* painel de botões compacto, sempre visível */
+.tela-metal{flex:none;display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;gap:10px;padding:10px 10px 8px;color:#1c1c1c;
+ border:3px solid #050505;border-top:2px solid #8f8a76;
+ background:radial-gradient(circle at 80% 90%,#7b6a4a44,#0000 35%),radial-gradient(circle at 10% 10%,#6b5a3a33,#0000 30%),linear-gradient(#c4bea3,#b5af94);
+ box-shadow:inset 0 0 30px #5a4a2a66,0 6px 14px #000a}
+.peca{text-align:center;font-size:.75rem;letter-spacing:.08em}
+.peca b{display:inline-block;margin-top:8px;min-width:80px;padding:2px 4px 0;background:none;color:#1c1c1c;font-weight:400;border-top:2px solid #1c1c1c}
+.botao{display:block;margin:auto;width:clamp(52px,8.5vh,86px);height:clamp(52px,8.5vh,86px);border-radius:50%;padding:9px;border:0;cursor:pointer;touch-action:none;
+ background:repeating-conic-gradient(#3b3b3b 0 4deg,#050505 4deg 8deg);box-shadow:0 0 0 3px #0a0a0a,0 0 0 5px #6f6b5a,3px 8px 10px 3px #0009}
+.botao.grande{width:clamp(68px,12.5vh,120px);height:clamp(68px,12.5vh,120px);cursor:grab}
+.botao i{display:block;height:100%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#4a4a4a,#151515 55%,#050505);box-shadow:inset 0 3px 5px #ffffff2a,inset 0 -5px 8px #000;position:relative}
+.botao i::after{content:"";position:absolute;left:calc(50% - 2px);top:4px;width:4px;height:32%;background:#f2f2f2;border-radius:2px}
+/* botão do chat: lanterna retrô de lente vermelha facetada, como na foto */
+.luz{position:relative;display:block;margin:auto;width:clamp(78px,10vh,104px);height:clamp(40px,5.4vh,56px);padding:0;cursor:pointer;border:3px solid #120606;border-radius:7px;
+ background:repeating-linear-gradient(90deg,#0000 0 6px,#0006 6px 7px),repeating-linear-gradient(0deg,#0000 0 6px,#0005 6px 7px),radial-gradient(ellipse at 50% 55%,#4a0b0b,#240404 75%);
+ box-shadow:inset 0 0 10px #000,0 0 0 2px #3a0a0a,0 0 0 4px #6f6b5a,3px 6px 8px #0009;transition:background .3s,box-shadow .3s}
+.luz::before{content:"";position:absolute;inset:3px 6px auto;height:30%;border-radius:4px;background:linear-gradient(#ffffff30,#0000)}
+.luz.aceso{background:repeating-linear-gradient(90deg,#0000 0 6px,#5a000033 6px 7px),repeating-linear-gradient(0deg,#0000 0 6px,#5a000033 6px 7px),radial-gradient(ellipse at 50% 55%,#ffb09a,#ff3a28 35%,#c01410 70%,#7a0808);
+ box-shadow:inset 0 0 12px #ffc0a8aa,0 0 0 2px #3a0a0a,0 0 0 4px #6f6b5a,0 0 24px 8px #ff2a1a99,3px 6px 8px #0009}
+.parafuso{position:absolute;top:50%;width:11px;height:11px;margin-top:-5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a8a8a8 55%,#555);box-shadow:0 1px 2px #000}
+.parafuso::before,.parafuso::after{content:"";position:absolute;background:#4a4a4a}
+.parafuso::before{left:2px;right:2px;top:5px;height:1px}
+.parafuso::after{top:2px;bottom:2px;left:5px;width:1px}
+.parafuso:first-child{left:5px}.parafuso:last-child{right:5px}
+.chave{width:46px;height:46px;border-radius:50%;border:5px ridge #8d8d8d;background:#1a1a1a;cursor:pointer;position:relative}
+.chave::after{content:"";position:absolute;left:11px;top:15px;width:14px;height:34px;border-radius:7px;background:linear-gradient(90deg,#777,#fff,#666);transform-origin:50% 4px;transition:transform .15s}
+.ligado .chave::after{transform:rotate(180deg)}
+:focus-visible{outline:3px solid #ffb15c}
+input{width:140px;padding:5px;text-align:center;background:#1a1005;color:#ffb15c;border:2px solid #6f6b5a;font:inherit}
+/* espectrograma + chat ocupam o espaço que sobra e rolam por dentro */
+.tela{position:relative;margin-top:10px;flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;background:#050505;color:#c8c2a6;border:3px solid #050505;box-shadow:inset 0 0 30px #000,0 0 0 2px #4a4a4a}
+iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#fff;transform-origin:0 0}
+p{flex:none;text-align:center;margin:4px;font-size:.75rem}a{color:#ffb15c}
+@media(max-width:800px){
+ body{height:auto;overflow:auto}.radio{height:auto;min-height:100vh}
+ .prata{grid-template-columns:1fr 1fr}.visor{--h:52px;grid-column:1/-1;order:-1}
+ .tela{min-height:70vh;flex:none}}
+</style>
+</head>
+<body>
+<main class="radio" id="radio">
+  <div class="plaqueta"><span class="led"></span>TRANSCEPTOR HF · TODAS AS BANDAS<span class="aux"><a id="fora" target="_blank">Abrir no WebSDR</a> · <small id="diag"></small><small id="esc"></small></span></div>
+  <div class="prata">
+    <svg id="fino" viewBox="0 0 320 170" role="img" aria-label="Ajuste fino em kHz"></svg>
+    <div class="visor">Frequência em kHz<div id="freq"></div><span id="rotulo"></span></div>
+    <svg id="geral" viewBox="0 0 320 170" role="img" aria-label="Faixa geral em MHz"></svg>
+  </div>
+  <div class="tela-metal">
+    <div class="peca"><button class="chave" id="ligar" aria-label="Liga e desliga"></button><br><br><b>DESL / LIGA</b></div>
+    <div class="peca"><button class="botao" id="kModo" aria-label="Trocar modo"><i></i></button><b id="tModo"></b></div>
+    <div class="peca"><button class="botao grande" id="botao" aria-label="Sintonia"><i></i></button><b>SINTONIA</b></div>
+    <div class="peca"><button class="botao grande" id="banda" aria-label="Ajuste de 100 em 100 kHz"><i></i></button><b>FAIXA 100 kHz</b></div>
+    <div class="peca"><button class="botao" id="kPasso" aria-label="Trocar passo"><i></i></button><b id="tPasso"></b></div>
+    <div class="peca"><button class="botao" id="kMem" aria-label="Próxima memória"><i></i></button><b id="tMem">MEMÓRIA</b></div>
+    <div class="peca"><button class="luz" id="kChat" aria-label="Abrir ou fechar o chat" aria-pressed="false"><span class="parafuso"></span><span class="parafuso"></span></button><b>CHAT</b></div>
+    <div class="peca"><input id="digitar" type="number" min="0" max="29160" step="0.01" aria-label="Digitar frequência em kHz" placeholder="kHz + Enter"></div>
+  </div>
+  <div class="tela" id="tela">O rádio está desligado.</div>
+</main>
+
+<script>
+const SITE = '/';
+const MAX = 29160;
+const $ = id => document.getElementById(id);
+const modos = ['am','fm','lsb','usb','cw'];
+const passos = [0.1, 1, 5];
+let passo = 0, mem = -1;
+const memorias = [
+  ['80 m',3700,'lsb'], ['The Buzzer',4625,'usb'], ['VOLMET Shannon',5505,'usb'],
+  ['6070 AM',6070,'am'], ['40 m',7100,'lsb'], ['20 m',14200,'usb']
+];
+let freq = 7100, modo = 'lsb', ligado = false, espera;
+try {
+  const g = JSON.parse(localStorage.getItem('radio'));
+  if (g) ({freq, modo} = g);
+} catch {}
+const url = () => `${SITE}?tune=${freq}${modo}`;
+
+// meia-lua: valor 0..max vira um ângulo de -80 a 80 graus
+const ponto = (grau, r) => [160 + r * Math.sin(grau * Math.PI / 180), 162 - r * Math.cos(grau * Math.PI / 180)];
+function desenhar(id, max, aneis, titulo) {
+  let h = `<radialGradient id="g${id}" gradientUnits="userSpaceOnUse" cx="160" cy="162" r="155"><stop offset=".55" stop-color="#1d1b18"/><stop offset=".85" stop-color="#4a3615"/><stop offset="1" stop-color="#ffc75a"/></radialGradient><path d="M5 162A155 155 0 0 1 315 162Z" fill="url(#g${id})" stroke="#999" stroke-width="4"/>`;
+  aneis.forEach((valores, n) => {
+    const r = 138 - n * 30;
+    h += `<path d="M${ponto(-84,r-10)}A${r-10} ${r-10} 0 0 1 ${ponto(84,r-10)}" fill="none" stroke="#e8dcb8"/>`;
+    valores.forEach(v => {
+      const g = -80 + v / max * 160, [x, y] = ponto(g, r);
+      h += `<text x="${x}" y="${y}" transform="rotate(${g} ${x} ${y})" text-anchor="middle" font-size="10" fill="#f3e9c8">${titulo === 'MHz' ? v / 1000 : v}</text><path d="M${ponto(g,r-4)}L${ponto(g,r-10)}" stroke="#e8dcb8"/>`;
+    });
+  });
+  $(id).innerHTML = h + `<line id="p${id}" x1="160" y1="162" x2="160" y2="12" stroke="#e8251c" stroke-width="2" style="transform-origin:160px 162px;transition:transform .3s"/><circle cx="160" cy="162" r="30" fill="#080808"/><text x="160" y="155" text-anchor="middle" font-size="11" fill="#fff">${titulo}</text>`;
+}
+const serie = (ini, fim, p) => Array.from({length: Math.floor((fim - ini) / p) + 1}, (_, i) => ini + i * p);
+desenhar('geral', MAX, [serie(0,28000,4000), serie(2000,26000,4000), serie(1000,29000,7000)], 'MHz');
+desenhar('fino', 1000, [serie(0,1000,100), serie(50,950,150), serie(0,1000,250)], 'kHz');
+const apontar = (id, v, max) => $('p' + id).style.transform = `rotate(${-80 + v / max * 160}deg)`;
+
+function mostrar() {
+  $('freq').innerHTML = [...freq.toFixed(2).padStart(8, '0')].map(c =>
+    c === '.' ? '<span class="ponto"></span>' : `<span class="tubo"><i>${c}</i><u></u></span>`).join('');
+  $('rotulo').textContent = 'Modo ' + modo.toUpperCase();
+  apontar('geral', freq, MAX);
+  apontar('fino', freq % 1000, 1000);
+  $('botao').style.transform = `rotate(${freq * 8 % 360}deg)`;
+  $('banda').style.transform = `rotate(${freq * .36 % 360}deg)`;
+  $('tModo').textContent = 'MODO ' + modo.toUpperCase();
+  $('kModo').style.transform = `rotate(${modos.indexOf(modo) * 60 - 120}deg)`;
+  $('fora').href = `http://websdr.ewi.utwente.nl:8901/?tune=${freq}${modo}`;
+  try { localStorage.setItem('radio', JSON.stringify({freq, modo})); } catch {}
+}
+
+function carregar() {
+  if (!ligado) return;
+  const w = $('tela').querySelector('iframe')?.contentWindow;
+  if (w?.setfreqif && w?.set_mode) {
+    empurrando = true;
+    try { w.set_mode(modo); w.setfreqif(freq); } finally { empurrando = false; }
+    ultimoIframe = ultimoModoIframe = null; // a próxima leitura só serve de referência
+    return;
+  }
+  ultimoIframe = ultimoModoIframe = null;
+  const f = document.createElement('iframe');
+  f.allow = 'autoplay';
+  f.title = 'Espectro e áudio do WebSDR';
+  f.src = url();
+  f.onload = () => encaixar(f);
+  $('tela').replaceChildren(f);
+}
+
+// O WebSDR desenha o espectrograma com ~1024 px fixos. Aqui o iframe inteiro é ampliado
+// (os cliques continuam acertando a frequência) para a faixa ocupar 100% da largura.
+let chatAberto = false;
+try { const c = localStorage.getItem('radioChat'); if (c !== null) chatAberto = c === '1'; } catch {}
+let observador, ultimaEscala = '';
+function escalar() {
+  const f = $('tela').querySelector('iframe');
+  let d, w;
+  try { d = f?.contentDocument; w = f?.contentWindow; } catch { return; }
+  const wf = d?.querySelector('#wfccontainer');
+  if (!wf || !w) return;
+  const tela = $('tela'), TW = tela.clientWidth, TH = tela.clientHeight;
+  const cs = [...wf.querySelectorAll('canvas')].map(c => c.getBoundingClientRect()).filter(r => r.width > 200).sort((p, q) => p.width - q.width);
+  let L, R;
+  if (cs.length) { const r = cs[Math.floor((cs.length - 1) / 2)]; L = r.left; R = r.right; }
+  else { const r = wf.getBoundingClientRect(); L = r.left; R = r.right; }
+  if (R - L < 200 || !TW || !TH) return;
+  L = Math.max(0, L);
+  const W = R - L;
+  const fundo = wf.getBoundingClientRect().bottom + (w.scrollY || 0) + 6;
+  const kx = TW / W;
+  // o espectro ocupa ~60% da altura; o resto da tela fica para o chat
+  // chat fechado: o espectro usa a altura toda; aberto: divide o espaço com o chat
+  const ky = kx < 1 ? kx : Math.min(kx, Math.max(1.2, (chatAberto ? 0.75 : 1) * TH / fundo));
+  // o chat volta ao formato normal (texto sem esticar), mas usando a largura toda
+  const cb = d.querySelector('#chatboxspan');
+  let raiz = cb;
+  // sobe até o maior bloco que contém o chat mas NÃO contém o espectrograma
+  while (raiz?.parentElement && raiz.parentElement !== d.body && !raiz.parentElement.contains(wf)) raiz = raiz.parentElement;
+  if (raiz && raiz !== d.body && !raiz.contains(wf)) {
+    const sx = ky / kx;
+    raiz.style.transformOrigin = '0 0';
+    raiz.style.transform = Math.abs(sx - 1) > 0.01 ? `scaleX(${sx})` : '';
+    raiz.style.width = ((L + W) / sx) + 'px';
+    raiz.style.boxSizing = 'border-box';
+    let sep = d.getElementById('separador-radio');
+    if (!sep) {
+      sep = d.createElement('div');
+      sep.id = 'separador-radio';
+      sep.style.cssText = 'height:16px;margin:10px 0;background:linear-gradient(#3b3b3b,#0a0a0a);border-top:3px solid #b8a468;border-bottom:3px solid #b8a468;box-shadow:0 3px 8px #000';
+    }
+    if (sep.nextSibling !== raiz) raiz.parentElement.insertBefore(sep, raiz);
+    raiz.style.display = sep.style.display = chatAberto ? '' : 'none';
+  }
+  $('esc').textContent = ` · faixa ${Math.round(W)}px ×${kx.toFixed(2)}`;
+  const est = [L + W, TH / ky, -L * kx, kx, ky].map(n => n.toFixed(2)).join(',') + chatAberto;
+  if (est === ultimaEscala) return;
+  ultimaEscala = est;
+  f.style.width = (L + W) + 'px';
+  f.style.height = (TH / ky) + 'px';
+  f.style.left = (-L * kx) + 'px';
+  f.style.transform = `scale(${kx},${ky})`;
+}
+function encaixar(f) {
+  const d = f.contentDocument;
+  if (!d) return;
+  ultimaEscala = '';
+  const nome = d.querySelector('form[name="usernameform"]');
+  if (nome) d.querySelector('#chatboxspan')?.prepend(nome);
+  const st = d.createElement('style'); // sem barra de rolagem dentro do iframe (a roda do mouse continua rolando)
+  st.textContent = 'html{scrollbar-width:none;overflow-x:hidden}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}';
+  d.head.appendChild(st);
+  // qualquer clique/tecla dentro do WebSDR faz o painel reler a frequência logo em seguida
+  let t1;
+  const reler = () => { clearTimeout(t1); t1 = setTimeout(sincronizar, 80); setTimeout(sincronizar, 350); };
+  ['mouseup', 'click', 'keyup', 'touchend', 'wheel', 'change'].forEach(ev => d.addEventListener(ev, reler, true));
+  ganchos(f.contentWindow);
+  [0, 400, 1500, 4000].forEach(t => setTimeout(escalar, t));
+  observador?.disconnect();
+  observador = new ResizeObserver(escalar);
+  observador.observe(d.body);
+}
+new ResizeObserver(escalar).observe($('tela'));
+const luzChat = () => {
+  $('kChat').classList.toggle('aceso', chatAberto && ligado);
+  $('kChat').setAttribute('aria-pressed', chatAberto);
+};
+$('kChat').onclick = () => {
+  chatAberto = !chatAberto;
+  try { localStorage.setItem('radioChat', chatAberto ? '1' : '0'); } catch {}
+  somChave(false);
+  luzChat();
+  ultimaEscala = '';
+  escalar();
+};
+luzChat();
+
+// espera o giro parar antes de recarregar, para não sobrecarregar o servidor
+function sintonizar(nova, novoModo = modo) {
+  freq = Math.round(Math.min(MAX, Math.max(0, nova)) * 100) / 100;
+  modo = novoModo;
+  mostrar();
+  clearTimeout(espera);
+  espera = setTimeout(() => { espera = 0; carregar(); }, 900);
+}
+const girar = sentido => sintonizar(freq + sentido * passos[passo]);
+
+// ---- Sincronia WebSDR -> painel: clique no espectrograma, frequência clicada no chat, etc. ----
+let ultimoIframe = null, ultimoModoIframe = null, empurrando = false, diag = null, tique = 0, agenda;
+const emFaixa = v => Number.isFinite(v) && v >= 0 && v <= MAX;
+const numero = t => parseFloat(String(t).replace(/\s/g, '').replace(',', '.'));
+function campoFreq(d) {
+  const ins = [...d.querySelectorAll('input')].filter(i =>
+    !['checkbox', 'radio', 'button', 'submit', 'hidden', 'file'].includes(i.type) && !i.closest('form[name="usernameform"]'));
+  return ins.find(i => /freq/i.test(i.name + ' ' + i.id))
+    || ins.find(i => /^\s*\d+([.,]\d+)?\s*$/.test(i.value) && emFaixa(numero(i.value)));
+}
+function lerIframe() {
+  const w = $('tela').querySelector('iframe')?.contentWindow;
+  if (!w) return null;
+  let f = NaN, m = null, fonte = '';
+  try {
+    const d = w.document, c = campoFreq(d);
+    if (c) { f = numero(c.value); fonte = 'campo ' + (c.name || c.id || 'sem nome'); }
+    if (!emFaixa(f)) for (const k of ['freq', 'frequency', 'curfreq', 'tunedfreq'])
+      if (typeof w[k] === 'number' && emFaixa(w[k])) { f = w[k]; fonte = 'variável ' + k; break; }
+    const sel = [...d.querySelectorAll('select')].find(x => [...x.options].some(o => modos.includes(o.value.toLowerCase())));
+    if (sel && modos.includes(sel.value.toLowerCase())) m = sel.value.toLowerCase();
+    if (!m) { const r = d.querySelector('input[type=radio]:checked'); if (r && modos.includes(String(r.value).toLowerCase())) m = String(r.value).toLowerCase(); }
+    if (!m) for (const k of ['mode', 'curmode', 'modename'])
+      if (typeof w[k] === 'string' && modos.includes(w[k].toLowerCase())) { m = w[k].toLowerCase(); break; }
+  } catch { return null; }
+  if (fonte !== diag) { diag = fonte; $('diag').textContent = 'sincronia: ' + (fonte || 'sem fonte'); }
+  return {f, m};
+}
+function adotar(f, m) {
+  let mudou = false;
+  if (emFaixa(f) && Math.abs(f - freq) > 0.01) { freq = Math.round(f * 100) / 100; mudou = true; }
+  if (m && m !== modo) { modo = m; mudou = true; }
+  if (mudou) mostrar(); // só atualiza o painel; não recarrega o WebSDR
+}
+function sincronizar() {
+  if (!ligado || espera) return; // espera = o usuário acabou de girar um botão do painel
+  const l = lerIframe();
+  if (!l) return;
+  const mudouF = emFaixa(l.f) && ultimoIframe !== null && Math.abs(l.f - ultimoIframe) > 0.005;
+  const mudouM = !!l.m && ultimoModoIframe !== null && l.m !== ultimoModoIframe;
+  if (emFaixa(l.f)) ultimoIframe = l.f;
+  if (l.m) ultimoModoIframe = l.m;
+  if (mudouF || mudouM) adotar(mudouF ? l.f : NaN, mudouM ? l.m : null);
+}
+// as funções do WebSDR que mudam frequência/modo avisam o painel na hora do clique
+function ganchos(w) {
+  try {
+    for (const k of Object.keys(w)) {
+      const orig = w[k];
+      if (typeof orig !== 'function' || orig.__radio || !/^(set_?freq\w*|tune\w*|set_?mode\w*)$/i.test(k)) continue;
+      const novo = function (...a) {
+        const r = orig.apply(this, a);
+        if (!empurrando) {
+          clearTimeout(agenda);
+          agenda = setTimeout(() => {
+            const l = lerIframe(), v = numero(a[0]);
+            if ((!l || !emFaixa(l.f)) && /freq/i.test(k) && emFaixa(v) && !espera) adotar(v, null);
+            else sincronizar();
+          }, 60);
+        }
+        return r;
+      };
+      novo.__radio = true;
+      w[k] = novo;
+    }
+  } catch {}
+}
+setInterval(() => {
+  if (!ligado) { ultimoIframe = ultimoModoIframe = null; return; }
+  const w = $('tela').querySelector('iframe')?.contentWindow;
+  if (w && tique++ % 5 === 0) ganchos(w);
+  sincronizar();
+}, 200);
+
+// som de chave mecânica (gerado na hora, sem arquivo de áudio)
+let ac;
+function somChave(ligando) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime, mestre = ac.createGain();
+    mestre.gain.value = 0.9;
+    mestre.connect(ac.destination);
+    // estalo: rajada curta de ruído filtrado
+    const estalo = (quando, freq, dur, vol) => {
+      const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4; g.gain.value = vol;
+      s.connect(f); f.connect(g); g.connect(mestre); s.start(t + quando);
+    };
+    // batida grave da alavanca
+    const batida = (quando, de, para, vol) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.setValueAtTime(de, t + quando);
+      o.frequency.exponentialRampToValueAtTime(para, t + quando + 0.09);
+      g.gain.setValueAtTime(vol, t + quando);
+      g.gain.exponentialRampToValueAtTime(0.001, t + quando + 0.12);
+      o.connect(g); g.connect(mestre); o.start(t + quando); o.stop(t + quando + 0.14);
+    };
+    if (ligando) {
+      estalo(0, 2200, 0.03, 1.2); batida(0.005, 160, 60, 0.8); estalo(0.045, 1200, 0.05, 0.7);
+      // relé interno + zumbido de válvulas esquentando
+      batida(0.18, 90, 45, 0.45);
+      const z = ac.createOscillator(), zg = ac.createGain();
+      z.type = 'sawtooth'; z.frequency.value = 60;
+      zg.gain.setValueAtTime(0, t + 0.2);
+      zg.gain.linearRampToValueAtTime(0.04, t + 0.5);
+      zg.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+      z.connect(zg); zg.connect(mestre); z.start(t + 0.2); z.stop(t + 1.7);
+    } else {
+      estalo(0, 1800, 0.03, 1.1); batida(0.005, 130, 50, 0.8); estalo(0.04, 900, 0.06, 0.6);
+    }
+  } catch {}
+}
+
+$('ligar').onclick = () => {
+  ligado = !ligado;
+  somChave(ligado);
+  $('radio').classList.toggle('ligado', ligado);
+  luzChat();
+  if (ligado) carregar();
+  else {
+    clearTimeout(espera); espera = 0;
+    observador?.disconnect();
+    document.querySelector('.tela-metal').style.cssText = '';
+    $('tela').textContent = 'O rádio está desligado.';
+  }
+};
+
+const trocarPasso = () => {
+  passo = (passo + 1) % passos.length;
+  $('kPasso').style.transform = `rotate(${passo * 60 - 60}deg)`;
+  $('tPasso').textContent = 'PASSO ' + String(passos[passo]).replace('.', ',') + ' kHz';
+};
+$('kPasso').onclick = trocarPasso;
+passo = -1; trocarPasso();
+$('kModo').onclick = () => sintonizar(freq, modos[(modos.indexOf(modo) + 1) % modos.length]);
+$('kMem').onclick = () => {
+  mem = (mem + 1) % memorias.length;
+  const [nome, f, m] = memorias[mem];
+  $('tMem').textContent = nome;
+  $('kMem').style.transform = `rotate(${mem * 55 - 135}deg)`;
+  sintonizar(f, m);
+};
+
+function giratorio(el, mover) {
+  let x = null;
+  el.onpointerdown = e => { x = e.clientX; el.setPointerCapture(e.pointerId); };
+  el.onpointerup = el.onpointercancel = () => x = null;
+  el.onpointermove = e => {
+    if (x === null || Math.abs(e.clientX - x) < 6) return;
+    mover(Math.sign(e.clientX - x));
+    x = e.clientX;
+  };
+  el.addEventListener('wheel', e => { e.preventDefault(); mover(e.deltaY < 0 ? 1 : -1); }, {passive:false});
+  el.onkeydown = e => {
+    const d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key];
+    if (d) { e.preventDefault(); mover(d); }
+  };
+}
+giratorio($('botao'), girar);
+giratorio($('banda'), d => sintonizar(freq + d * 100));
+
+$('digitar').onchange = e => { if (e.target.value) sintonizar(Number(e.target.value)); };
+
+mostrar();
+</script>
+</body>
+</html>
