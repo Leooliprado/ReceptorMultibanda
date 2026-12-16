@@ -11,14 +11,20 @@ A interface simula um transceptor HF antigo, com mostradores analógicos, tubos 
 - **CSS3** — aparência do rádio, responsividade e animações.
 - **JavaScript** — controles, sintonia, sincronização e efeitos sonoros.
 - **WebSDR** — fonte do áudio, espectro e chat.
+- **SSH** — criação de túnel seguro para acesso remoto ao rádio.
+- **Batch (.bat)** — automação da conexão SSH e abertura do rádio no Windows.
+- **Shell Script (.sh)** — automação da conexão SSH e abertura do rádio no Linux.
 
 O servidor utiliza apenas módulos nativos do Node.js (`http`, `net`, `fs` e `path`). Não é necessário instalar pacotes com `npm`.
 
 ## Requisitos
 
-- Node.js instalado.
+- Node.js instalado no servidor.
+- Cliente SSH instalado no computador.
+- Google Chrome ou Chromium.
 - Conexão com a internet.
-- Os arquivos `radio.js` e `radio.html` na mesma pasta.
+- Chave privada SSH (`vps_ed25519.pem`).
+- Os arquivos `radio.js` e `radio.html` na mesma pasta do servidor.
 
 Para verificar se o Node.js está instalado:
 
@@ -32,26 +38,37 @@ https://nodejs.org/
 
 ## Estrutura do projeto
 
+### Servidor
+
 ```text
-meu-radio-antigo/
+Receptor Multibanda/
 ├── radio.js
 └── radio.html
 ```
 
+### Computador cliente
+
+```text
+Receptor Multibanda/
+├── abrir_radio.bat
+├── abrir_radio.sh
+└── vps_ed25519.pem
+```
+
 **Importante:** o arquivo HTML precisa se chamar exatamente `radio.html`, pois esse é o nome utilizado pelo servidor Node.js.
 
-## Como executar
+A chave privada SSH deve permanecer protegida e não deve ser publicada no Git.
 
-1. Abra o terminal na pasta do projeto.
-2. Execute o servidor:
+## Como executar o servidor
+
+1. Acesse a pasta do projeto no servidor.
+2. Execute:
 
 ```bash
 node radio.js
 ```
 
-3. Acesse pelo navegador:
-
-http://localhost:8090/radio
+3. O servidor ficará disponível na porta `8090`.
 
 Para encerrar o servidor, pressione `Ctrl + C` no terminal.
 
@@ -59,23 +76,92 @@ Para encerrar o servidor, pressione `Ctrl + C` no terminal.
 
 Caso o projeto esteja sendo executado em um servidor remoto, é possível utilizar um túnel SSH para acessar o rádio pelo computador local.
 
-Exemplo:
+O projeto disponibiliza dois scripts para automatizar esse processo:
 
-```bash
-ssh -N -i vps_ed25519.pem -L 8080:localhost:8090 root@IP_DO_SERVIDOR
+- `abrir_radio.bat`: utilizado no Windows.
+- `abrir_radio.sh`: utilizado no Linux.
+
+Os scripts automatizam a conexão SSH, aguardam a disponibilidade do túnel e abrem o rádio em tela cheia no navegador.
+
+### Configuração
+
+Antes de executar os scripts, configure o endereço do servidor e o usuário SSH.
+
+No arquivo `abrir_radio.bat`:
+
+```bat
+set "HOST=SEU_USUARIO@SEU_SERVIDOR"
 ```
 
-Com o túnel ativo, abra:
+No arquivo `abrir_radio.sh`:
+
+```bash
+HOST="SEU_USUARIO@SEU_SERVIDOR"
+```
+
+Substitua os valores pelos dados de acesso ao seu servidor.
+
+A chave privada `vps_ed25519.pem` deve estar na mesma pasta do script.
+
+### Windows
+
+Execute o arquivo:
+
+```text
+abrir_radio.bat
+```
+
+O script realiza automaticamente:
+
+1. Verificação da chave SSH.
+2. Verificação da instalação do Google Chrome.
+3. Inicialização do túnel SSH.
+4. Verificação da disponibilidade da conexão.
+5. Abertura do rádio em tela cheia.
+6. Acompanhamento do fechamento do navegador.
+7. Encerramento do túnel SSH.
+
+### Linux
+
+Primeiro, dê permissão de execução ao script:
+
+```bash
+chmod +x abrir_radio.sh
+```
+
+Depois, execute:
+
+```bash
+./abrir_radio.sh
+```
+
+O script realiza automaticamente:
+
+1. Verificação da chave SSH.
+2. Identificação do navegador instalado.
+3. Inicialização do túnel SSH.
+4. Verificação da disponibilidade da conexão.
+5. Abertura do rádio em tela cheia.
+6. Acompanhamento do fechamento do navegador.
+7. Encerramento do túnel SSH.
+
+### Configuração das portas
+
+Os scripts utilizam o seguinte encaminhamento:
+
+```text
+Computador local                 Servidor remoto
+127.0.0.1:8080  ───── SSH ─────> 127.0.0.1:8090
+```
+
+- `8080`: porta utilizada no computador local.
+- `8090`: porta em que o servidor Node.js está escutando no servidor remoto.
+
+Com o túnel ativo, o acesso é realizado por:
 
 http://localhost:8080/radio
 
-Nesse cenário:
-
-- `8080` é a porta utilizada no computador local.
-- `8090` é a porta em que o Node.js está escutando no servidor remoto.
-- O SSH encaminha a conexão local para o servidor remoto.
-
-Mantenha o terminal do túnel SSH aberto enquanto estiver utilizando o rádio.
+**Importante:** mantenha o servidor Node.js em execução no servidor remoto enquanto estiver utilizando o rádio.
 
 ## Funcionalidades
 
@@ -157,6 +243,8 @@ O servidor encaminha as requisições HTTP e também repassa conexões WebSocket
 - O servidor local não armazena transmissões de rádio; ele encaminha as conexões para o serviço remoto.
 - A frequência e o modo são salvos no `localStorage` do navegador.
 - O servidor escuta em `127.0.0.1`, não ficando diretamente exposto em todas as interfaces de rede.
+- Os scripts de automação precisam de acesso ao cliente SSH e à chave privada configurada.
+- A porta local `8080` precisa estar disponível no computador cliente.
 
 ## Licença
 
