@@ -234,4 +234,16 @@ O servidor encaminha as requisições HTTP e também repassa conexões WebSocket
 
 ## Licença
 
-Defina aqui a licença de distribuição do projeto, caso deseje disponibilizá-lo publicamente no Git.
+O código-fonte desenvolvido para o projeto **Receptor Multibanda** é distribuído sob a licença [MIT](https://opensource.org/license/mit).
+
+Você pode utilizar, copiar, modificar e distribuir o código, desde que mantenha o aviso de direitos autorais e a referência à licença original.
+
+### Serviço WebSDR
+
+Este projeto utiliza o serviço WebSDR disponibilizado pela **Universidade de Twente (University of Twente)**, nos Países Baixos, como fonte externa de áudio, espectro e chat de rádio.
+
+O WebSDR não faz parte do código original deste projeto e não está coberto pela licença MIT aqui aplicada. Seu funcionamento, disponibilidade e utilização estão sujeitos às condições e políticas estabelecidas pelos responsáveis pelo serviço.
+
+O Receptor Multibanda é um projeto independente, não oficial e sem vínculo institucional ou endosso da Universidade de Twente.
+
+**Créditos:** [WebSDR – University of Twente](https://websdr.ewi.utwente.nl:8901/).
