@@ -240,17 +240,25 @@ O servidor encaminha as requisições HTTP e também repassa conexões WebSocket
 
 Copyright (c) 2026 Leooliprado.
 
-O código deste projeto é distribuído sob a [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). O texto completo está no arquivo [LICENSE](LICENSE), e é ele que vale em caso de dúvida.
+O código original deste projeto é distribuído sob a **PolyForm Noncommercial License 1.0.0**.
 
-Em resumo:
+O texto completo da licença está disponível no arquivo [`LICENSE`](LICENSE).
 
-- Você pode usar, copiar, modificar e compartilhar o código para fins não comerciais.
-- **Não é permitido vender este sistema, mesmo modificado, nem usá-lo para fins comerciais.**
-- Ao compartilhar, inclua os termos da licença (ou o link) e a linha `Required Notice` do arquivo LICENSE.
+Esta licença se aplica exclusivamente ao código original desenvolvido para o Receptor Multibanda. Ela não concede direitos sobre softwares, serviços ou conteúdos de terceiros utilizados pelo projeto.
 
-### Serviço WebSDR
+### WebSDR
 
-Este projeto utiliza o serviço WebSDR disponibilizado pela **Universidade de Twente (University of Twente)**, nos Países Baixos, como fonte externa de áudio, espectro e chat de rádio.
+Este projeto utiliza o serviço WebSDR disponibilizado em `websdr.ewi.utwente.nl`, associado à Universidade de Twente (University of Twente), nos Países Baixos.
+
+O software cliente WebSDR possui direitos autorais próprios, atribuídos a P.T. de Boer (PA3FWM), e está sujeito às condições estabelecidas por seu responsável.
+
+O WebSDR não faz parte do código original deste projeto e não está coberto pela licença PolyForm Noncommercial.
+
+O Receptor Multibanda é um projeto independente, não oficial e sem vínculo institucional ou endosso da Universidade de Twente ou de P.T. de Boer.
+
+**Créditos:**
+- [WebSDR – Universidade de Twente](http://websdr.ewi.utwente.nl:8901/)
+- P.T. de Boer (PA3FWM) – responsável pelo software WebSDR.
 
 O WebSDR não faz parte do código original deste projeto e não está coberto pela licença deste projeto. Seu funcionamento, disponibilidade e utilização estão sujeitos às condições e políticas estabelecidas pelos responsáveis pelo serviço.
 
