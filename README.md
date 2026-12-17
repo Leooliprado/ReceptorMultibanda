@@ -1,8 +1,6 @@
 # Receptor Multibanda 📻
 
-
 ![Receptor Multibanda](https://raw.githubusercontent.com/Leooliprado/ReceptorMultibanda/refs/heads/main/radio-img.png)
-
 
 Um rádio de ondas curtas com visual retrô, desenvolvido em HTML, CSS e JavaScript, integrado ao WebSDR da Universidade de Twente por meio de um servidor proxy em Node.js.
 
@@ -22,6 +20,63 @@ O projeto pode ser executado diretamente no computador, sem necessidade de VPS o
 - **Shell Script (.sh)** — automação da conexão SSH no Linux.
 
 O servidor utiliza apenas módulos nativos do Node.js (`http`, `net`, `fs` e `path`). Não é necessário instalar pacotes com `npm`.
+
+## Funcionalidades
+
+### Sintonia e frequência
+
+- Ajuste de frequência pelo botão de sintonia.
+- Ajuste de faixa em intervalos de 100 kHz.
+- Entrada manual de frequência em kHz.
+- Mostradores analógicos de faixa geral e ajuste fino.
+- Exibição da frequência em tubos Nixie.
+
+### Modos de operação
+
+O rádio permite alternar entre:
+
+- AM
+- FM
+- LSB
+- USB
+- CW
+
+### Passos de sintonia
+
+É possível alternar entre os seguintes passos:
+
+- 0,1 kHz
+- 1 kHz
+- 5 kHz
+
+### Memórias
+
+O projeto possui frequências predefinidas:
+
+| Memória | Frequência | Modo |
+|---|---:|---|
+| 80 m | 3700 kHz | LSB |
+| The Buzzer | 4625 kHz | USB |
+| VOLMET Shannon | 5505 kHz | USB |
+| 6070 AM | 6070 kHz | AM |
+| 40 m | 7100 kHz | LSB |
+| 20 m | 14200 kHz | USB |
+
+### Espectrograma e chat
+
+- Exibição do espectrograma do WebSDR.
+- Reprodução do áudio recebido pelo WebSDR.
+- Opção para abrir ou fechar o chat.
+- Ajuste automático da área de visualização.
+- Sincronização da frequência e do modo entre a interface e o WebSDR.
+
+### Interface e efeitos
+
+- Efeito sonoro de chave mecânica ao ligar e desligar.
+- Indicador luminoso de funcionamento.
+- Controles giratórios com suporte a mouse, roda do mouse e teclado.
+- Layout adaptável a diferentes tamanhos de tela.
+- Armazenamento local da última frequência, modo e estado do chat no navegador.
 
 ## Requisitos
 
@@ -153,62 +208,189 @@ http://localhost:8080/radio
 
 **Observação:** o acesso remoto é opcional. Para utilizar o rádio diretamente no computador, basta executar `node radio.js` e acessar `http://localhost:8090/radio`.
 
-## Funcionalidades
+## Implantação em servidor VPS Linux
 
-### Sintonia e frequência
+Também é possível instalar o Receptor Multibanda em uma VPS Linux, mantendo o servidor Node.js em execução automaticamente, inclusive após reinicializações.
 
-- Ajuste de frequência pelo botão de sintonia.
-- Ajuste de faixa em intervalos de 100 kHz.
-- Entrada manual de frequência em kHz.
-- Mostradores analógicos de faixa geral e ajuste fino.
-- Exibição da frequência em tubos Nixie.
+O procedimento abaixo utiliza SSH para transferir os arquivos e `systemd` para administrar o serviço.
 
-### Modos de operação
+**Exemplo:** os endereços, usuários e caminhos apresentados são fictícios. Substitua-os pelos dados da sua própria VPS.
 
-O rádio permite alternar entre:
+### 1. Preparação no computador local
 
-- AM
-- FM
-- LSB
-- USB
-- CW
+Rode um comando de cada vez, na ordem.
 
-### Passos de sintonia
+Entre na pasta do projeto:
 
-É possível alternar entre os seguintes passos:
+```bash
+cd /home/usuario/Downloads/ReceptorMultibanda
+```
 
-- 0,1 kHz
-- 1 kHz
-- 5 kHz
+Confira os arquivos (`radio.js`, `radio.html` e `vps_ed25519.pem`):
 
-### Memórias
+```bash
+ls
+```
 
-O projeto possui frequências predefinidas:
+Proteja a chave privada SSH:
 
-| Memória | Frequência | Modo |
-|---|---:|---|
-| 80 m | 3700 kHz | LSB |
-| The Buzzer | 4625 kHz | USB |
-| VOLMET Shannon | 5505 kHz | USB |
-| 6070 AM | 6070 kHz | AM |
-| 40 m | 7100 kHz | LSB |
-| 20 m | 14200 kHz | USB |
+```bash
+chmod 600 vps_ed25519.pem
+```
 
-### Espectrograma e chat
+Crie a pasta do projeto no servidor:
 
-- Exibição do espectrograma do WebSDR.
-- Reprodução do áudio recebido pelo WebSDR.
-- Opção para abrir ou fechar o chat.
-- Ajuste automático da área de visualização.
-- Sincronização da frequência e do modo entre a interface e o WebSDR.
+```bash
+ssh -i vps_ed25519.pem usuario@203.0.113.10 "mkdir -p /opt/radio"
+```
 
-### Interface e efeitos
+Envie os arquivos:
 
-- Efeito sonoro de chave mecânica ao ligar e desligar.
-- Indicador luminoso de funcionamento.
-- Controles giratórios com suporte a mouse, roda do mouse e teclado.
-- Layout adaptável a diferentes tamanhos de tela.
-- Armazenamento local da última frequência, modo e estado do chat no navegador.
+```bash
+scp -i vps_ed25519.pem radio.js radio.html usuario@203.0.113.10:/opt/radio/
+```
+
+Entre no servidor:
+
+```bash
+ssh -i vps_ed25519.pem usuario@203.0.113.10
+```
+
+### 2. Configuração dentro do servidor
+
+Os próximos comandos devem ser executados dentro da VPS.
+
+Atualize a lista de pacotes:
+
+```bash
+sudo apt update
+```
+
+Instale o Node.js:
+
+```bash
+sudo apt install -y nodejs
+```
+
+Verifique a instalação:
+
+```bash
+node --version
+```
+
+Ajuste a permissão da pasta:
+
+```bash
+sudo chmod 755 /opt/radio
+```
+
+Ajuste a permissão dos arquivos:
+
+```bash
+sudo chmod 644 /opt/radio/*
+```
+
+### 3. Criando o serviço systemd
+
+Crie o arquivo de configuração do serviço:
+
+Este é um único comando. Copie o bloco inteiro:
+
+```bash
+sudo tee /etc/systemd/system/radio.service > /dev/null <<'FIM'
+[Unit]
+Description=Meu radio
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/node /opt/radio/radio.js
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+FIM
+```
+
+Recarregue as configurações do systemd:
+
+```bash
+sudo systemctl daemon-reload
+```
+
+Habilite e inicie o rádio:
+
+```bash
+sudo systemctl enable --now radio
+```
+
+Confira o funcionamento:
+
+```bash
+sudo systemctl status radio
+```
+
+Se aparecer `active (running)`, o serviço está funcionando.
+
+Para sair da visualização, pressione `q`.
+
+Saia do servidor:
+
+```bash
+exit
+```
+
+### 4. Acessando o rádio pela VPS
+
+No seu computador local, abra o túnel SSH e mantenha o terminal aberto:
+
+```bash
+ssh -i /home/usuario/Downloads/ReceptorMultibanda/vps_ed25519.pem -L 8080:localhost:8090 usuario@203.0.113.10
+```
+
+Depois, abra o navegador:
+
+http://localhost:8080/radio
+
+Pronto! O rádio estará sendo executado na VPS, mas poderá ser acessado pelo navegador do seu computador por meio do túnel SSH.
+
+### 5. Gerenciamento do serviço
+
+Depois da instalação, você pode administrar o rádio diretamente pelo systemd.
+
+Verificar o status:
+
+```bash
+sudo systemctl status radio
+```
+
+Iniciar:
+
+```bash
+sudo systemctl start radio
+```
+
+Parar:
+
+```bash
+sudo systemctl stop radio
+```
+
+Reiniciar:
+
+```bash
+sudo systemctl restart radio
+```
+
+Consultar os logs:
+
+```bash
+sudo journalctl -u radio -f
+```
+
+**Importante:** o serviço é iniciado automaticamente quando o servidor é reiniciado. Não é necessário executar `node radio.js` manualmente.
+
+
 
 ## Configurações técnicas
 
@@ -235,6 +417,7 @@ O servidor encaminha as requisições HTTP e também repassa conexões WebSocket
 - A frequência e o modo são salvos no `localStorage` do navegador.
 - O servidor escuta em `127.0.0.1`, não ficando diretamente exposto em todas as interfaces de rede.
 - Os scripts SSH são opcionais e necessários apenas para automatizar o acesso a uma instalação remota.
+- Na implantação em VPS, o serviço é administrado pelo `systemd` e pode ser iniciado automaticamente após reinicializações.
 
 ## Licença
 
@@ -263,5 +446,3 @@ O Receptor Multibanda é um projeto independente, não oficial e sem vínculo in
 O WebSDR não faz parte do código original deste projeto e não está coberto pela licença deste projeto. Seu funcionamento, disponibilidade e utilização estão sujeitos às condições e políticas estabelecidas pelos responsáveis pelo serviço.
 
 O Receptor Multibanda é um projeto independente, não oficial e sem vínculo institucional ou endosso da Universidade de Twente.
-
-**Créditos:** [WebSDR – University of Twente](http://websdr.ewi.utwente.nl:8901/).
